@@ -14,6 +14,7 @@ class MakeVersionTest(unittest.TestCase):
             "4": (4, 0, 0, 0),
             "1.0": (1, 0, 0, 0),
             "10.04.02-3": (10, 4, 2, 3),
+            "10.07.1-4": (10, 7, 1, 4),
         }
         for version, expected in cases.items():
             with self.subTest(version=version):

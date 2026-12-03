@@ -31,7 +31,7 @@ CFLAGS		+=	`pkg-config --cflags pappl` `cups-config --cflags` `pkg-config --cfla
 ifdef VERSION
 CFLAGS		+=	-DSYSTEM_VERSION_STR="\"$(VERSION)\""
 ifndef MAJOR
-MAJOR		=	`echo $(VERSION) | perl -p -e 's/^(\d+).*$$/\1/; s/^0+(\d)/\1/'`
+MAJOR		=	`echo $(VERSION) | awk -F'[^0-9]+' '{print $$1+0}'`
 endif
 ifndef MINOR
 MINOR		=	`echo $(VERSION) | awk -F'[^0-9]+' '{print $$2+0}'`
