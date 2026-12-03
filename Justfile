@@ -54,6 +54,7 @@ bst *ARGS:
 validate:
     just verify-rootless-usb
     just verify-entrypoint-validation
+    python3 tests/test_make_version.py
     tests/fsdk-pin.sh
     tests/source-pins.sh
     tests/seed-printing-base.sh
