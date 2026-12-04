@@ -468,16 +468,17 @@ DNS-SD discovery are available to the network, but the image's PAPPL 1.4
 allows access to administration and log pages only from loopback on the host;
 requests from other machines receive `403 Forbidden`. Local administration
 does not require a credential. The entrypoint prints a `NOTICE` at startup.
-To turn off the web pages entirely, use the environment variable below. Values
-are validated, and a value the appliance cannot honour stops the container
-instead of starting it with a weaker configuration (exit `64` for a malformed
-value, `78` for a value this image cannot enforce):
+Use the environment variables below to control the web pages and listener.
+Values are validated, and a value the appliance cannot honour stops the
+container instead of starting it with a weaker configuration (exit `64` for a
+malformed value, `78` for a value this image cannot enforce):
 
 | Variable | Forwarded as | Accepted values |
 | --- | --- | --- |
 | `PRINTER_APP_SERVER_OPTIONS` | `-o server-options=…` | Comma-separated PAPPL server options from the allow-list: `no-web-interface`. |
 | `PRINTER_APP_AUTH_SERVICE` | `-o auth-service=…` | A PAM service name (`[A-Za-z0-9_.-]`). Refused with exit `78` while the image's PAPPL is built without PAM (see below). |
 | `PRINTER_APP_ADMIN_GROUP` | `-o admin-group=…` | A group from the image's `/etc/group`; requires `PRINTER_APP_AUTH_SERVICE`. |
+| `PRINTER_APP_LISTEN_HOSTNAME` | `-o listen-hostname=localhost` | Only `localhost`: binds the listener to loopback for host-network runs, limiting IPP and web access to the host; any other non-empty value exits `64`. Unset leaves the listener unrestricted. |
 
 `PRINTER_APP_SERVER_OPTIONS=no-web-interface` disables the web interface:
 every web page, including the
