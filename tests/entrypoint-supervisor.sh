@@ -4,9 +4,11 @@
 #
 # The entrypoint is PID 1 of the appliance: it builds the PAPPL command line,
 # starts dbus-daemon, avahi-daemon and ghostscript-printer-app, and its traps
-# are the only thing that stops them. The image suites never signal the
-# container or kill one of its daemons, so stop_children(), handle_signal() and
-# the `wait -n` status propagation are otherwise unexecuted. A regression here
+# are the only thing that stops them. This test covers stop_children(),
+# handle_signal() and the `wait -n` status propagation without an image build.
+# tests/core-appliance.sh also stops the built container and kills its
+# avahi-daemon, but checks only how the container ends; this test also checks
+# SIGINT, the stop order and which exit status is passed on. A regression here
 # is a container that leaves daemons behind, hangs on shutdown, reports success
 # after a daemon died, or forwards the wrong options to PAPPL.
 #
