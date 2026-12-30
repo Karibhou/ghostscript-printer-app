@@ -66,6 +66,7 @@ validate:
     PYTHONDONTWRITEBYTECODE=1 python3 tests/renovate.py
     python3 tests/test_python_install_pins.py
     python3 tests/test_bst_cache_restore.py
+    python3 tests/test_ci_alert_cache_refill.py
     just show-graph
 
 # Loading the graph fetches the junctions (fsdk-containers and, through it,
