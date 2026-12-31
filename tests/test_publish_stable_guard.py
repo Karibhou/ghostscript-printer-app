@@ -24,6 +24,7 @@ WORKFLOW = ROOT / ".github/workflows/registry-actions.yml"
 # Once anything is tagged, every read returns the newly published index.
 SKOPEO = """#!/usr/bin/env bash
 if [[ -s tagged ]]; then cat new.json; exit 0; fi
+if [[ "${!#}" == *:sha-* ]]; then cat commit.json; exit $?; fi
 if [[ -f stable.json ]]; then cat stable.json; exit 0; fi
 cat stable.err >&2
 exit 1
@@ -100,6 +101,36 @@ class StableGuardTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(message, result.stderr)
         self.assertEqual(self.tagged(), [])
+
+    def probe_commit(self, revision):
+        script = next(s["run"] for s in publish_steps() if s.get("id") == "publish")
+        output = self.dir / "output"
+        output.touch()
+        env = dict(
+            os.environ,
+            PATH=f"{self.dir}{os.pathsep}{os.environ['PATH']}",
+            GITHUB_REPOSITORY_OWNER="projectbluefin",
+            GITHUB_OUTPUT=str(output),
+            REVISION=revision,
+        )
+        return subprocess.run(
+            ["bash", "-c", script], cwd=self.dir, env=env,
+            capture_output=True, text=True,
+        )
+
+    def test_duplicate_push_skips_publication(self):
+        self.stable_is(self.newer)
+        (self.dir / "commit.json").write_bytes((self.dir / "stable.json").read_bytes())
+        result = self.probe_commit(self.newer)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.dir / "output").read_text(), "already_published=true\n")
+        self.assertEqual(self.tagged(), [])
+
+    def test_existing_commit_with_different_stable_is_refused(self):
+        self.stable_is(self.newer)
+        (self.dir / "commit.json").write_bytes((self.dir / "stable.json").read_bytes())
+        self.stable_is(self.older)
+        self.assert_refused(self.probe_commit(self.newer), "Refusing to overwrite")
 
     def test_newer_commit_moves_stable(self):
         self.stable_is(self.older)
