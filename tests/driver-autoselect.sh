@@ -12,8 +12,9 @@ set -euo pipefail
 
 image="ghcr.io/projectbluefin/ghostscript-printer-app:build"
 
-# Always build from this checkout's graph. Never test an unrelated pulled image.
-just build
+# Build from this checkout's graph unless `just verify` has just done so. Never
+# test an unrelated pulled image.
+[[ "${IMAGE_BUILT:-}" == 1 ]] || just build
 
 podman run --rm --entrypoint /usr/bin/bash -e PPD_PATHS=/usr/share/ppd/ "$image" -c '
   set -euo pipefail

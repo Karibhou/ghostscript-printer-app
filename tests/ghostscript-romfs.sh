@@ -15,8 +15,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Always build from this checkout's graph. Never test an unrelated pulled image.
-just build
+# Build from this checkout's graph unless `just verify` has just done so. Never
+# test an unrelated pulled image.
+[[ "${IMAGE_BUILT:-}" == 1 ]] || just build
 
 # Bound accept as well as receive time so a broken backend cannot hang the gate.
 timeout 120 python3 tests/socket-sink.py "$sink_port" "$work/output.pcl" &
